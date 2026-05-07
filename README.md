@@ -10,6 +10,20 @@ node dev-server.js
 
 Acesse `http://127.0.0.1:3001`.
 
+## Publicação web
+
+O projeto inclui o workflow `.github/workflows/pages.yml` para publicar no GitHub Pages a cada push na branch `main`.
+
+Depois do primeiro push com esse workflow, confira em GitHub:
+
+`Settings > Pages > Build and deployment > Source > GitHub Actions`
+
+URL esperada do site:
+
+`https://fael230982-ui.github.io/ideIA/`
+
+No GitHub Pages, a leitura bíblica usa fallback direto para JSON público quando o endpoint local `/api` não está disponível. A IA real continua exigindo um backend com `OPENAI_API_KEY`.
+
 ## Ativar IA real
 
 Configure as variáveis de ambiente antes de iniciar o servidor:

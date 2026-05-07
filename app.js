@@ -765,6 +765,76 @@ const bibleBookChaptersPt = [
   ["3 João", 1], ["Judas", 1], ["Apocalipse", 22]
 ];
 
+const githubBibleBookCodes = {
+  genesis: "gn",
+  genese: "gn",
+  exodo: "ex",
+  levitico: "lv",
+  numeros: "nm",
+  deuteronomio: "dt",
+  josue: "js",
+  juizes: "jud",
+  rute: "rt",
+  "1samuel": "1sm",
+  "2samuel": "2sm",
+  "1reis": "1kgs",
+  "2reis": "2kgs",
+  "1cronicas": "1ch",
+  "2cronicas": "2ch",
+  esdras: "ezr",
+  neemias: "ne",
+  ester: "et",
+  jo: "job",
+  salmos: "ps",
+  proverbios: "prv",
+  eclesiastes: "ec",
+  cantares: "so",
+  isaias: "is",
+  jeremias: "jr",
+  lamentacoes: "lm",
+  ezequiel: "ez",
+  daniel: "dn",
+  oseias: "ho",
+  joel: "jl",
+  amos: "am",
+  obadias: "ob",
+  jonas: "jn",
+  miqueias: "mi",
+  naum: "na",
+  habacuque: "hk",
+  sofonias: "zp",
+  ageu: "hg",
+  zacarias: "zc",
+  malaquias: "ml",
+  mateus: "mt",
+  marcos: "mk",
+  lucas: "lk",
+  joao: "jo",
+  atos: "act",
+  romanos: "rm",
+  "1corintios": "1co",
+  "2corintios": "2co",
+  galatas: "gl",
+  efesios: "eph",
+  filipenses: "ph",
+  colossenses: "cl",
+  "1tessalonicenses": "1ts",
+  "2tessalonicenses": "2ts",
+  "1timoteo": "1tm",
+  "2timoteo": "2tm",
+  tito: "tt",
+  filemom: "phm",
+  hebreus: "hb",
+  tiago: "jm",
+  "1pedro": "1pe",
+  "2pedro": "2pe",
+  "1joao": "1jo",
+  "2joao": "2jo",
+  "3joao": "3jo",
+  judas: "jd",
+  apocalipse: "re"
+};
+
 function makeRemoteBooks() {
   return Object.fromEntries(
     bibleBookChapters.map(([book, chapters]) => [
@@ -1192,6 +1262,81 @@ function renderRemoteBibleReader() {
   renderSavedVerses();
 }
 
+async function fetchBibleChapterData(provider, version, book, chapter) {
+  const localUrl = `/api/bible/chapter?provider=${encodeURIComponent(provider)}&version=${encodeURIComponent(version)}&book=${encodeURIComponent(book)}&chapter=${encodeURIComponent(chapter)}`;
+
+  try {
+    const response = await fetch(localUrl);
+    if (response.ok) {
+      return response.json();
+    }
+  } catch (error) {
+    // Static hosting has no local API. Fall back to public JSON providers below.
+  }
+
+  if (provider === "githubbible") {
+    return fetchGithubBibleChapter(version, book, chapter);
+  }
+
+  if (provider === "bibleapi") {
+    return fetchBibleApiChapter(version, book, chapter);
+  }
+
+  throw new Error("Bible API request failed");
+}
+
+async function fetchGithubBibleChapter(version, book, chapter) {
+  const code = githubBibleBookCodes[normalize(book)];
+  if (!code) {
+    throw new Error("Unsupported book for GitHub Bible JSON");
+  }
+
+  const response = await fetch(`https://raw.githubusercontent.com/maatheusgois/bible/main/versions/pt-br/${encodeURIComponent(version)}/${encodeURIComponent(code)}/${encodeURIComponent(code)}.json`);
+  if (!response.ok) {
+    throw new Error("GitHub Bible JSON request failed");
+  }
+
+  const payload = await response.json();
+  const verses = payload.chapters?.[Number(chapter) - 1];
+  if (!Array.isArray(verses)) {
+    throw new Error("Bible chapter not found");
+  }
+
+  return {
+    provider: "githubbible",
+    version,
+    book: code,
+    bookName: payload.name || book,
+    chapter: Number(chapter),
+    versionName: version.toUpperCase(),
+    verses: verses.map((text, index) => ({
+      number: index + 1,
+      text: String(text || "").trim()
+    }))
+  };
+}
+
+async function fetchBibleApiChapter(version, book, chapter) {
+  const response = await fetch(`https://bible-api.com/${encodeURIComponent(`${book} ${chapter}`)}?translation=${encodeURIComponent(version)}`);
+  if (!response.ok) {
+    throw new Error("bible-api.com request failed");
+  }
+
+  const payload = await response.json();
+  return {
+    provider: "bibleapi",
+    version,
+    book,
+    bookName: payload.reference?.replace(/\s+\d+.*/, "") || book,
+    chapter: Number(chapter),
+    versionName: payload.translation_name || version,
+    verses: (payload.verses || []).map((verse) => ({
+      number: Number(verse.verse),
+      text: String(verse.text || "").trim()
+    }))
+  };
+}
+
 async function loadRemoteReaderChapter(data, book, chapter) {
   const reader = document.querySelector("#bibleReader");
   const version = getSelectedVersion();
@@ -1202,12 +1347,7 @@ async function loadRemoteReaderChapter(data, book, chapter) {
   reader.innerHTML = `<p class="reader-notice">${translations[currentLang]["reader.loadingRemote"]}</p>`;
 
   try {
-    const response = await fetch(`/api/bible/chapter?provider=${encodeURIComponent(data.provider)}&version=${encodeURIComponent(data.remoteVersion)}&book=${encodeURIComponent(book)}&chapter=${encodeURIComponent(chapter)}`);
-    if (!response.ok) {
-      throw new Error("Bible API request failed");
-    }
-
-    remoteChapter = await response.json();
+    remoteChapter = await fetchBibleChapterData(data.provider, data.remoteVersion, book, chapter);
     renderRemoteBibleReader();
   } catch (error) {
     remoteChapter = null;
@@ -1229,12 +1369,7 @@ async function loadRemoteChapter() {
   reader.innerHTML = `<p class="reader-notice">${translations[currentLang]["reader.loadingRemote"]}</p>`;
 
   try {
-    const response = await fetch(`/api/bible/chapter?provider=${encodeURIComponent(provider)}&version=${encodeURIComponent(version)}&book=${encodeURIComponent(book)}&chapter=${encodeURIComponent(chapter)}`);
-    if (!response.ok) {
-      throw new Error("Bible API request failed");
-    }
-
-    remoteChapter = await response.json();
+    remoteChapter = await fetchBibleChapterData(provider, version, book, chapter);
     renderRemoteBibleReader();
   } catch (error) {
     remoteChapter = null;
@@ -1643,11 +1778,7 @@ async function loadRemoteChapterByReference(parsed) {
   reader.innerHTML = `<p class="reader-notice">${translations[currentLang]["reader.loadingRemote"]}</p>`;
 
   try {
-    const response = await fetch(`/api/bible/chapter?provider=bibleapi&version=web&book=${encodeURIComponent(parsed.book)}&chapter=${encodeURIComponent(parsed.chapter)}`);
-    if (!response.ok) {
-      throw new Error("Bible API request failed");
-    }
-    remoteChapter = await response.json();
+    remoteChapter = await fetchBibleChapterData("bibleapi", "web", parsed.book, parsed.chapter);
     renderRemoteBibleReader();
   } catch (error) {
     remoteChapter = null;
