@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#09243a">
+    <meta
+      name="description"
+      content="ideIA usa tecnologia para ajudar pessoas a conhecerem, estudarem e compartilharem a Palavra de Deus."
+    >
+    <title>ideIA</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar" aria-label="ideIA">
+        <a class="brand" href="#home" aria-label="ideIA">
+          <img src="assets/logo.PNG" alt="ideIA" class="brand-logo">
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#home" data-i18n="nav.home">Início</a>
+          <a href="#bible" data-i18n="nav.bible">Bíblia</a>
+          <a href="#devotional" data-i18n="nav.devotional">Devocional</a>
+          <a href="#plans" data-i18n="nav.plans">Planos</a>
+          <a href="#assistant" data-i18n="nav.assistant">IA Bíblica</a>
+          <a href="#sources" data-i18n="nav.sources">Fontes</a>
+        </nav>
+        <div class="lang-switch" aria-label="Language">
+          <button type="button" class="active" data-lang="pt">PT</button>
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="es">ES</button>
+        </div>
+      </header>
+
+      <main id="home">
+        <section class="hero" aria-labelledby="hero-title">
+          <img src="assets/hero-ideia.png" alt="" class="hero-image">
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <p class="eyebrow" data-i18n="hero.eyebrow">Marcos 16:15</p>
+            <h1 id="hero-title" data-i18n="hero.title">ideIA</h1>
+            <p class="hero-copy" data-i18n="hero.copy">
+              Tecnologia a serviço do Ide: a Palavra de Deus para todos, em todos os lugares.
+            </p>
+            <div class="hero-actions">
+              <a class="button primary" href="#bible" data-i18n="hero.primary">Abrir Bíblia</a>
+              <a class="button secondary" href="#assistant" data-i18n="hero.secondary">Perguntar a IA</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="devotional" class="daily-band" aria-labelledby="daily-title">
+          <div class="section-inner daily-grid">
+            <div>
+              <p class="section-kicker" data-i18n="daily.kicker">Devocional de hoje</p>
+              <h2 id="daily-title" data-i18n="daily.title">Uma palavra para começar</h2>
+            </div>
+            <article class="daily-card">
+              <p data-i18n="daily.verse">
+                "Lâmpada para os meus pés é a tua palavra e luz, para os meus caminhos."
+              </p>
+              <strong data-i18n="daily.reference">Salmos 119:105</strong>
+              <p class="daily-reflection" data-i18n="daily.reflection">
+                A Palavra guia as próximas decisões, não apenas os grandes momentos.
+              </p>
+              <div class="daily-practice">
+                <strong data-i18n="daily.prayerTitle">Oração</strong>
+                <p data-i18n="daily.prayer">Senhor, guia meus passos pela tua Palavra e firma meu coração no teu caminho.</p>
+                <strong data-i18n="daily.actionTitle">Ação prática</strong>
+                <p data-i18n="daily.action">Escolha uma decisão de hoje e ore antes de agir.</p>
+              </div>
+              <button id="shareDevotional" class="button compact" type="button" data-i18n="daily.share">
+                Compartilhar
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <section id="bible" class="section bible-section" aria-labelledby="bible-title">
+          <div class="section-inner">
+            <div class="section-heading split-heading">
+              <div>
+                <p class="section-kicker" data-i18n="bible.kicker">Bíblia</p>
+                <h2 id="bible-title" data-i18n="bible.title">Busque por temas e referências</h2>
+              </div>
+              <p data-i18n="bible.copy">
+                Comece com temas essenciais. Depois conectaremos uma base bíblica completa com versículos por idioma.
+              </p>
+            </div>
+            <div class="bible-tool">
+              <div class="reader-controls" aria-label="Bible reader controls">
+                <label>
+                  <span data-i18n="reader.version">Versão</span>
+                  <select id="versionSelect"></select>
+                </label>
+                <label>
+                  <span data-i18n="reader.book">Livro</span>
+                  <select id="bookSelect"></select>
+                </label>
+                <label>
+                  <span data-i18n="reader.chapter">Capítulo</span>
+                  <select id="chapterSelect"></select>
+                </label>
+              </div>
+              <div class="remote-controls" hidden aria-hidden="true">
+                <label>
+                  <span data-i18n="reader.provider">Provedor</span>
+                  <select id="providerSelect">
+                    <option value="githubbible">Bible JSON GitHub</option>
+                    <option value="abibliadigital">ABibliaDigital</option>
+                    <option value="bibleapi">bible-api.com</option>
+                  </select>
+                </label>
+                <label>
+                  <span data-i18n="reader.remoteVersion">Versão via API</span>
+                  <select id="remoteVersionSelect">
+                    <option value="acf">ACF</option>
+                    <option value="nvi">NVI</option>
+                    <option value="ra">RA</option>
+                  </select>
+                </label>
+                <button id="loadRemoteChapter" class="button compact" type="button" data-i18n="reader.loadRemote">
+                  Carregar da API
+                </button>
+              </div>
+              <article id="bibleReader" class="reader-card" aria-live="polite"></article>
+              <div class="reader-actions">
+                <button id="compareVersions" class="button compact" type="button" data-i18n="reader.compare">
+                  Comparar versões
+                </button>
+              </div>
+              <div id="versionCompare" class="version-compare" aria-live="polite"></div>
+              <details class="technical-details">
+                <summary data-i18n="reader.technicalInfo">Versões e fontes disponíveis</summary>
+                <div id="versionCatalog" class="version-catalog" aria-live="polite"></div>
+                <div id="apiCatalog" class="api-catalog" aria-live="polite"></div>
+              </details>
+              <div class="saved-verses" hidden aria-hidden="true">
+                <strong data-i18n="reader.savedTitle">Versículos salvos</strong>
+                <div id="savedVersesList" class="saved-verses-list"></div>
+              </div>
+              <div class="search-row">
+                <label class="sr-only" for="bibleSearch" data-i18n="bible.label">Buscar na Bíblia</label>
+                <input id="bibleSearch" type="search" data-i18n-placeholder="bible.placeholder">
+                <button id="bibleSearchButton" class="button primary" type="button" data-i18n="bible.button">
+                  Buscar
+                </button>
+              </div>
+              <div class="topic-row" aria-label="Bible topics">
+                <button type="button" data-topic="faith" data-i18n="topics.faith">Fé</button>
+                <button type="button" data-topic="prayer" data-i18n="topics.prayer">Oração</button>
+                <button type="button" data-topic="anxiety" data-i18n="topics.anxiety">Ansiedade</button>
+                <button type="button" data-topic="family" data-i18n="topics.family">Família</button>
+                <button type="button" data-topic="forgiveness" data-i18n="topics.forgiveness">Perdão</button>
+              </div>
+              <div id="bibleResult" class="bible-result" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="plans" class="section plans-section" aria-labelledby="plans-title">
+          <div class="section-inner">
+            <div class="section-heading">
+              <p class="section-kicker" data-i18n="plans.kicker">Planos</p>
+              <h2 id="plans-title" data-i18n="plans.title">Caminhos de leitura</h2>
+            </div>
+            <div class="plan-grid">
+              <article class="plan-card">
+                <span data-i18n="plans.new.days">7 dias</span>
+                <h3 data-i18n="plans.new.title">Começando com Jesus</h3>
+                <p data-i18n="plans.new.copy">João, Marcos e textos essenciais para novos convertidos.</p>
+                <button class="button compact" type="button" data-plan="new" data-i18n="plans.start">Iniciar</button>
+              </article>
+              <article class="plan-card">
+                <span data-i18n="plans.prayer.days">5 dias</span>
+                <h3 data-i18n="plans.prayer.title">Vida de oração</h3>
+                <p data-i18n="plans.prayer.copy">Um roteiro simples para falar com Deus com constância.</p>
+                <button class="button compact" type="button" data-plan="prayer" data-i18n="plans.start">Iniciar</button>
+              </article>
+              <article class="plan-card">
+                <span data-i18n="plans.peace.days">6 dias</span>
+                <h3 data-i18n="plans.peace.title">Paz em dias difíceis</h3>
+                <p data-i18n="plans.peace.copy">Passagens para ansiedade, medo, cansaço e esperança.</p>
+                <button class="button compact" type="button" data-plan="peace" data-i18n="plans.start">Iniciar</button>
+              </article>
+            </div>
+            <div id="planResult" class="plan-result" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section id="journey" class="section journey-section" aria-labelledby="journey-title">
+          <div class="section-inner journey-grid">
+            <div>
+              <p class="section-kicker" data-i18n="journey.kicker">Minha jornada</p>
+              <h2 id="journey-title" data-i18n="journey.title">Continue de onde parou</h2>
+            </div>
+            <div class="journey-panel">
+              <div>
+                <strong id="savedCount">0</strong>
+                <span data-i18n="journey.saved">versículos salvos</span>
+              </div>
+              <div>
+                <strong id="planCount">0</strong>
+                <span data-i18n="journey.progress">dias concluídos</span>
+              </div>
+              <div>
+                <strong id="historyCount">0</strong>
+                <span data-i18n="journey.questions">perguntas recentes</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="assistant" class="assistant-section" aria-labelledby="assistant-title">
+          <div class="section-inner assistant-layout">
+            <div class="assistant-copy">
+              <p class="section-kicker" data-i18n="assistant.kicker">IA com responsabilidade</p>
+              <h2 id="assistant-title" data-i18n="assistant.title">Pergunte, estude e confira as referências</h2>
+              <p data-i18n="assistant.copy">
+                A IA deve servir como apoio ao estudo, sempre apontando para a Bíblia e para uma caminhada cristã responsável.
+              </p>
+            </div>
+            <div class="assistant-panel" role="region" aria-label="Biblical assistant">
+              <label for="question" data-i18n="assistant.label">Sua pergunta</label>
+              <textarea id="question" rows="4" data-i18n-placeholder="assistant.placeholder"></textarea>
+              <div class="suggestion-row" aria-label="Suggested questions">
+                <button type="button" data-suggestion="start" data-i18n="suggestions.start">Como começar a ler a Bíblia?</button>
+                <button type="button" data-suggestion="anxiety" data-i18n="suggestions.anxiety">O que fazer com a ansiedade?</button>
+                <button type="button" data-suggestion="forgiveness" data-i18n="suggestions.forgiveness">Como liberar perdão?</button>
+              </div>
+              <button id="askButton" class="button primary" type="button" data-i18n="assistant.button">
+                Buscar orientação
+              </button>
+              <div id="answer" class="answer-box" aria-live="polite">
+                <strong data-i18n="assistant.sampleTitle">Exemplo</strong>
+                <p data-i18n="assistant.sample">
+                  Pergunte sobre fé, oração, família, ansiedade, perdão ou como começar a ler a Bíblia.
+                </p>
+              </div>
+              <div class="answer-actions">
+                <button id="copyAnswer" class="button compact" type="button" data-i18n="assistant.copyAnswer">
+                  Copiar resposta
+                </button>
+              </div>
+              <div class="history-panel">
+                <strong data-i18n="assistant.historyTitle">Últimas perguntas</strong>
+                <div id="questionHistory" class="history-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="mission" class="section mission-section" aria-labelledby="mission-title">
+          <div class="section-inner mission-grid">
+            <div>
+              <p class="section-kicker" data-i18n="mission.kicker">Visão global</p>
+              <h2 id="mission-title" data-i18n="mission.title">Começar em três idiomas, chegar ao mundo</h2>
+            </div>
+            <div class="mission-list">
+              <img src="assets/logo.PNG" alt="ideIA - Levando a Palavra a todos" class="mission-logo">
+              <p data-i18n="mission.copy">
+                O ideIA nasce em português, inglês e espanhol. A arquitetura do conteúdo já considera novas traduções,
+                áudio, acessibilidade e apoio para comunidades em diferentes países.
+              </p>
+              <div class="pill-row" aria-label="Initial languages">
+                <span>Português</span>
+                <span>English</span>
+                <span>Español</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sources" class="section sources-section" aria-labelledby="sources-title">
+          <div class="section-inner">
+            <div class="section-heading split-heading">
+              <div>
+                <p class="section-kicker" data-i18n="sources.kicker">Transparência</p>
+                <h2 id="sources-title" data-i18n="sources.title">Fontes e licenças</h2>
+              </div>
+              <p data-i18n="sources.copy">
+                O ideIA usa versões livres ou autorizadas para leitura bíblica. Traduções protegidas só serão adicionadas com permissão.
+              </p>
+            </div>
+            <div class="sources-grid">
+              <article>
+                <span data-i18n="sources.free.status">Disponível</span>
+                <h3 data-i18n="sources.free.title">Leitura inicial</h3>
+                <p data-i18n="sources.free.copy">
+                  O app já possui amostras locais e integração com provedores públicos para leitura e testes.
+                </p>
+              </article>
+              <article>
+                <span data-i18n="sources.licensed.status">Em validação</span>
+                <h3 data-i18n="sources.licensed.title">Traduções protegidas</h3>
+                <p data-i18n="sources.licensed.copy">
+                  NVI, NAA, NTLH, NVT e outras versões serão usadas somente com licença ou fonte autorizada.
+                </p>
+              </article>
+              <article>
+                <span data-i18n="sources.ai.status">Responsável</span>
+                <h3 data-i18n="sources.ai.title">Uso com IA</h3>
+                <p data-i18n="sources.ai.copy">
+                  A IA apoia o estudo, mas deve apontar para a Bíblia, referências e orientação cristã madura.
+                </p>
+              </article>
+              <article>
+                <span data-i18n="sources.policy.status">Limites claros</span>
+                <h3 data-i18n="sources.policy.title">Política de orientação</h3>
+                <p data-i18n="sources.policy.copy">
+                  O ideIA não substitui a Bíblia, a igreja local, aconselhamento pastoral, médico, psicológico ou jurídico.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Navegação rápida">
+        <a href="#home" data-i18n="nav.home">Início</a>
+        <a href="#bible" data-i18n="nav.bible">Bíblia</a>
+        <a href="#devotional" data-i18n="nav.devotional">Devocional</a>
+        <a href="#plans" data-i18n="nav.plans">Planos</a>
+        <a href="#assistant" data-i18n="nav.assistant">IA Bíblica</a>
+      </nav>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

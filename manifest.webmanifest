@@ -1,0 +1,17 @@
+{
+  "name": "ideIA",
+  "short_name": "ideIA",
+  "description": "A Palavra de Deus para todos, com recursos de IA.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f8fbfc",
+  "theme_color": "#09243a",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
